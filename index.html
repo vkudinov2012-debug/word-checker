@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Проверка слов">
+    <title>Проверка слов</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f8;
+            --card-bg: #ffffff;
+            --accent-color: #2b5797;
+            --text-main: #2c3e50;
+            --text-sub: #7f8c8d;
+            --border-color: #e2e8f0;
+            --success-color: #2e7d32;
+            --error-color: #c62828;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom) 16px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            padding: 24px 0 16px 0;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0 0 6px 0;
+            color: var(--accent-color);
+        }
+
+        .header p {
+            font-size: 14px;
+            color: var(--text-sub);
+            margin: 0;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 16px;
+            background-color: #fcfcfc;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--accent-color);
+            background-color: #ffffff;
+        }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            transition: opacity 0.2s;
+        }
+
+        .btn:active {
+            opacity: 0.8;
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            color: var(--text-main);
+            margin-top: 8px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+
+        .stat-item .num {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .stat-item .label {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .word-display {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            margin: 20px 0;
+            color: var(--text-main);
+            min-height: 36px;
+        }
+
+        .result-message {
+            text-align: center;
+            font-weight: 600;
+            font-size: 15px;
+            margin-top: 12px;
+            min-height: 22px;
+        }
+
+        .result-success { color: var(--success-color); }
+        .result-error { color: var(--error-color); }
+
+        .tabs {
+            display: flex;
+            background: #e9ecef;
+            border-radius: 10px;
+            padding: 3px;
+            margin-bottom: 16px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-sub);
+        }
+
+        .tab.active {
+            background: #ffffff;
+            color: var(--text-main);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .hidden { display: none !important; }
+
+        .word-list {
+            max-height: 250px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+
+        .word-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Проверка слов</h1>
+        <p>Тренажер английской лексики</p>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('practice')">Тренировка</div>
+        <div class="tab" onclick="switchTab('manage')">Словарь</div>
+    </div>
+
+    <!-- Вкладка Тренировка -->
+    <div id="tab-practice">
+        <div class="card">
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="num" id="stat-total">0</div>
+                    <div class="label">Всего слов</div>
+                </div>
+                <div class="stat-item">
+                    <div class="num" id="stat-correct">0</div>
+                    <div class="label">Верно</div>
+                </div>
+            </div>
+
+            <div class="word-display" id="target-word">Добавьте слова</div>
+
+            <div class="input-group">
+                <input type="text" id="user-input" placeholder="Введите перевод на английском..." autocomplete="off" capitalize="none">
+            </div>
+
+            <button class="btn" id="check-btn" onclick="checkAnswer()">Проверить</button>
+            <div class="result-message" id="result-msg"></div>
+        </div>
+    </div>
+
+    <!-- Вкладка Управление словарем -->
+    <div id="tab-manage" class="hidden">
+        <div class="card">
+            <div class="input-group">
+                <label>Слово на русском</label>
+                <input type="text" id="new-ru" placeholder="например: книга">
+                
+                <label>Перевод на английском</label>
+                <input type="text" id="new-en" placeholder="например: book">
+            </div>
+            <button class="btn" onclick="addWord()">Добавить слово</button>
+        </div>
+
+        <div class="card">
+            <label>Список слов</label>
+            <div class="word-list" id="dict-list"></div>
+            <button class="btn btn-secondary" onclick="resetDictionary()">Сбросить к начальным</button>
+        </div>
+    </div>
+
+    <script>
+        const defaultWords = [
+            { ru: "книга", en: "book" },
+            { ru: "время", en: "time" },
+            { ru: "работа", en: "work" },
+            { ru: "жизнь", en: "life" },
+            { ru: "дом", en: "house" },
+            { ru: "день", en: "day" },
+            { ru: "город", en: "city" }
+        ];
+
+        let dictionary = JSON.parse(localStorage.getItem('user_dictionary')) || defaultWords;
+        let currentWord = null;
+        let correctCount = 0;
+
+        function saveDict() {
+            localStorage.setItem('user_dictionary', JSON.stringify(dictionary));
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            if (tab === 'practice') {
+                document.querySelectorAll('.tab')[0].classList.add('active');
+                document.getElementById('tab-practice').classList.remove('hidden');
+                document.getElementById('tab-manage').classList.add('hidden');
+                nextWord();
+            } else {
+                document.querySelectorAll('.tab')[1].classList.add('active');
+                document.getElementById('tab-practice').classList.add('hidden');
+                document.getElementById('tab-manage').classList.remove('hidden');
+                renderDict();
+            }
+        }
+
+        function nextWord() {
+            document.getElementById('stat-total').innerText = dictionary.length;
+            document.getElementById('result-msg').innerText = '';
+            document.getElementById('user-input').value = '';
+            
+            if (dictionary.length === 0) {
+                document.getElementById('target-word').innerText = "Словарь пуст";
+                currentWord = null;
+                return;
+            }
+
+            const randomIndex = Math.floor(Math.random() * dictionary.length);
+            currentWord = dictionary[randomIndex];
+            document.getElementById('target-word').innerText = currentWord.ru;
+        }
+
+        function checkAnswer() {
+            if (!currentWord) return;
+            
+            const input = document.getElementById('user-input').value.trim().toLowerCase();
+            const target = currentWord.en.trim().toLowerCase();
+            const msgEl = document.getElementById('result-msg');
+
+            if (input === target) {
+                msgEl.innerText = "Правильно!";
+                msgEl.className = "result-message result-success";
+                correctCount++;
+                document.getElementById('stat-correct').innerText = correctCount;
+                setTimeout(nextWord, 1200);
+            } else {
+                msgEl.innerText = `Ошибка! Правильно: ${currentWord.en}`;
+                msgEl.className = "result-message result-error";
+            }
+        }
+
+        function addWord() {
+            const ru = document.getElementById('new-ru').value.trim();
+            const en = document.getElementById('new-en').value.trim();
+
+            if (ru && en) {
+                dictionary.push({ ru, en });
+                saveDict();
+                document.getElementById('new-ru').value = '';
+                document.getElementById('new-en').value = '';
+                alert('Слово добавлено!');
+                renderDict();
+            }
+        }
+
+        function removeWord(index) {
+            dictionary.splice(index, 1);
+            saveDict();
+            renderDict();
+        }
+
+        function resetDictionary() {
+            if (confirm('Сбросить словарь к начальному списку?')) {
+                dictionary = [...defaultWords];
+                saveDict();
+                renderDict();
+            }
+        }
+
+        function renderDict() {
+            const listEl = document.getElementById('dict-list');
+            listEl.innerHTML = '';
+            dictionary.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'word-item';
+                div.innerHTML = `
+                    <span><strong>${item.ru}</strong> — ${item.en}</span>
+                    <span style="color:var(--error-color); cursor:pointer;" onclick="removeWord(${index})">✕</span>
+                `;
+                listEl.appendChild(div);
+            });
+        }
+
+        // Enter key to check
+        document.getElementById('user-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') checkAnswer();
+        });
+
+        // Initialize
+        nextWord();
+    </script>
+</body>
+</html>
